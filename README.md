@@ -152,21 +152,16 @@ npm test
 npm run typecheck
 ```
 
-## Wrapping as a VS Code plugin
+## VS Code extension
 
-Core logic lives in `@agentledger/core` (record/list/compare/verify over JSONL) with no framework dependencies. A VS Code extension can import it directly:
+A skeleton extension lives in `packages/vscode-extension` (`@agentledger/vscode-extension`). It imports `@agentledger/core` directly and provides:
 
-```ts
-import { readLedger, appendEntry, compareEntries, verifyLedger } from '@agentledger/core';
-```
+- **Sidebar view** `Agent Runs` (explorer) — one tree item per run, with outcome icon, cost and outcome description, and a tooltip with agent/model/timestamp/prompt
+- **Commands** — `AgentLedger: Compare Runs` (multi-select runs, opens a markdown side-by-side comparison) and `AgentLedger: Refresh Runs`
 
-Suggested extension shape:
+Build it with `npm run build` (or `npm run build -w @agentledger/vscode-extension`). To try it locally, open the repo in VS Code and press F5 (or install the extension folder into a dev host). The extension reads the ledger from the first workspace folder's `.agentledger/ledger.jsonl`.
 
-- **Sidebar view** — list runs from `.agentledger/ledger.jsonl` (or a workspace-configured path), with outcome badges
-- **Commands** — `AgentLedger: Record Run`, `AgentLedger: Compare Runs`, `AgentLedger: Verify Ledger`, `AgentLedger: Open Dashboard`
-- **Inline badges** — cost/outcome shown next to entries in the sidebar
-
-The extension should depend on `@agentledger/core` (workspace or published package) and keep all ledger logic in core — the extension only renders and forwards user input. See `packages/web` for the thin-wrapper pattern (core + tiny local server).
+All ledger logic stays in `@agentledger/core` — the extension only renders and forwards user input.
 
 ## License
 
