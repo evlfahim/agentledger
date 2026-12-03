@@ -12,6 +12,19 @@ export {
   type ValidationResult
 } from './schema.js';
 
+export {
+  GENESIS_HASH,
+  defaultLedgerPath,
+  hashEntry,
+  computeHash,
+  readLedger,
+  appendEntry,
+  verifyLedger,
+  rewriteLedger,
+  type AppendResult,
+  type VerifyResult
+} from './store.js';
+
 export function coreVersion(): string {
   return CORE_VERSION;
 }
