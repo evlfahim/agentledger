@@ -1,17 +1,33 @@
 # AgentLedger
 
-Local-first, hash-chained ledger for agent runs. Every run — prompt, tools, files, tests, tokens/cost and outcome — is appended to an append-only JSONL file with a hash chain, so agent work is auditable, comparable and replayable instead of buried in chat logs.
+**A local-first, hash-chained ledger that records every agent run — prompt, tools, files, tests, cost and outcome — so agent work is auditable, comparable and replayable instead of buried in chat logs.**
 
 No paid services, no network. Storage is plain JSONL; the dashboard is a static page served by a tiny local server.
 
-## Layout
+> Screenshots: none yet — drop images into `docs/screenshots/` and they will render here.
 
-- `packages/core` — framework-free ledger logic (`@agentledger/core`): schema, store, hash chain, filters, compare, test-runner, hook mapping, export
-- `packages/cli` — `agentledger` CLI (`@agentledger/cli`)
-- `packages/web` — local web dashboard (`@agentledger/web`)
-- `hooks/` — shell/Node auto-capture hook wrappers
-- `examples/` — sample project + sample ledger (24 runs)
-- `tests/` — vitest tests
+## Why AgentLedger?
+
+| | Chat logs | Continuous Claude | MergeOS / AiSOC | Plain git history | **AgentLedger** |
+|---|---|---|---|---|---|
+| Per-run record (prompt, tools, files, tests, cost, outcome) | ✗ | partial | ✗ | ✗ | ✓ |
+| Hash-chained, tamper-evident | ✗ | ✗ | ✓ | ✗ | ✓ |
+| Cost / token tracking | ✗ | ✗ | ✗ | ✗ | ✓ |
+| Comparable across runs | ✗ | ✗ | ✗ | ✗ | ✓ |
+| Local-first, zero services | ✓ | ✗ | ✗ | ✓ | ✓ |
+| Built for coding-agent runs | ✗ | partial | ✗ | ✗ | ✓ |
+
+## Features
+
+- Append-only JSONL ledger with a hash chain (each entry hashes the previous one)
+- Per-run entries: prompt, agent, model, tools, files, tests (passed/failed/duration), tokens, cost, outcome, git ref
+- CLI: `record`, `list`, `show`, `compare`, `verify`, `hook`, `export`, `serve`
+- Auto-capture hooks (Claude Code / Cursor / generic shell) that append runs without manual logging
+- Side-by-side comparison by task, model or agent — cost, duration, test pass rate, files changed
+- Test-result integration: `--run-tests` executes the project's test command and attaches results
+- Local web dashboard: run list, timeline, cost chart, outcome filter, JSON API
+- CSV/JSON export for reporting
+- VS Code extension skeleton (sidebar of runs, compare command)
 
 ## Install
 
@@ -61,19 +77,10 @@ agentledger record --prompt "..." --agent <agent> --model <model> [--outcome suc
 
 `--run-tests` executes the project's test command (`scripts.test` from package.json, or `--test-command`), attaches `tests{passed,failed,duration_ms}` and defaults the outcome to success/failure from the exit code.
 
-```sh
-agentledger record --prompt "add tests" --agent claude-code --model claude-sonnet-4 --run-tests
-```
-
-### `list`
+### `list` / `show`
 
 ```sh
 agentledger list [--agent <agent>] [--outcome <outcome>] [--since <date>] [--until <date>] [--limit N] [--json]
-```
-
-### `show`
-
-```sh
 agentledger show <id-or-unique-prefix> [--json]
 ```
 
@@ -95,13 +102,7 @@ agentledger verify
 
 ### `hook`
 
-Reads a JSON hook payload from stdin and appends a run. Accepts Claude Code / Cursor / generic shell payloads (`prompt`, `agent`, `model`, `tools`, `files`, `tests`, `tokens`, `cost_usd`, `outcome`, `exit_code`, `git_ref`, `timestamp`); derives outcome from `exit_code` when missing.
-
-```sh
-echo '{"prompt":"fix the bug","agent":"claude-code","exit_code":0}' | agentledger hook
-```
-
-Shell and Node wrappers in `hooks/` (`agentledger-hook.sh`, `agentledger-hook.js`) fall back to the repo-local CLI build when `agentledger` is not on PATH. See `examples/sample-project/` for a Claude Code `PostToolUse` wiring.
+Reads a JSON hook payload from stdin and appends a run. Accepts Claude Code / Cursor / generic shell payloads; derives outcome from `exit_code` when missing. Shell and Node wrappers in `hooks/` fall back to the repo-local CLI build when `agentledger` is not on PATH. See `examples/sample-project/` for a Claude Code `PostToolUse` wiring.
 
 ### `export`
 
@@ -143,12 +144,10 @@ Each entry in `.agentledger/ledger.jsonl`:
 
 `hash` is computed over the canonicalized entry (including `prev_hash`); the first entry chains from the genesis hash. `agentledger verify` re-checks the whole chain.
 
-## Development
+## Tests
 
 ```sh
-npm install
-npm run build
-npm test
+npm test          # vitest, full workspace
 npm run typecheck
 ```
 
@@ -156,12 +155,22 @@ npm run typecheck
 
 A skeleton extension lives in `packages/vscode-extension` (`@agentledger/vscode-extension`). It imports `@agentledger/core` directly and provides:
 
-- **Sidebar view** `Agent Runs` (explorer) — one tree item per run, with outcome icon, cost and outcome description, and a tooltip with agent/model/timestamp/prompt
+- **Sidebar view** `Agent Runs` — one tree item per run, with outcome icon, cost and outcome description, and a tooltip with agent/model/timestamp/prompt
 - **Commands** — `AgentLedger: Compare Runs` (multi-select runs, opens a markdown side-by-side comparison) and `AgentLedger: Refresh Runs`
 
-Build it with `npm run build` (or `npm run build -w @agentledger/vscode-extension`). To try it locally, open the repo in VS Code and press F5 (or install the extension folder into a dev host). The extension reads the ledger from the first workspace folder's `.agentledger/ledger.jsonl`.
+Build it with `npm run build` (or `npm run build -w @agentledger/vscode-extension`). To try it locally, open the repo in VS Code and press F5. The extension reads the ledger from the first workspace folder's `.agentledger/ledger.jsonl`.
 
-All ledger logic stays in `@agentledger/core` — the extension only renders and forwards user input.
+All ledger logic stays in `@agentledger/core` — the extension only renders and forwards user input, so the same core can back a future VS Code plugin, a web UI or a CLI without duplication.
+
+## Repository layout
+
+- `packages/core` — framework-free ledger logic (`@agentledger/core`)
+- `packages/cli` — `agentledger` CLI (`@agentledger/cli`)
+- `packages/web` — local web dashboard (`@agentledger/web`)
+- `packages/vscode-extension` — VS Code extension skeleton (`@agentledger/vscode-extension`)
+- `hooks/` — shell/Node auto-capture hook wrappers
+- `examples/` — sample project + sample ledger (24 runs)
+- `docs/screenshots/` — screenshots (none yet)
 
 ## License
 
