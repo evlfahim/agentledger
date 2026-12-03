@@ -37,5 +37,5 @@ Core logic lives in a framework-free `@agentledger/core` package (record/list/co
 - [x] 8. Add auto-capture hook script (shell/Node) that appends a run from a hook payload and wire it into a sample project
 - [x] 9. Build static web dashboard: run list, timeline, cost chart, outcome filter, served by a tiny local server
 - [x] 10. Add CSV/JSON export command and a sample dataset of 20+ runs for demos
-- [ ] 11. Write README: install, quickstart, CLI usage, web dashboard, how to wrap as a VS Code plugin
+- [x] 11. Write README: install, quickstart, CLI usage, web dashboard, how to wrap as a VS Code plugin
 - [ ] 12. Add VS Code extension skeleton (package.json, sidebar view, compare command) importing @agentledger/core
