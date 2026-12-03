@@ -30,3 +30,5 @@ export function coreVersion(): string {
 }
 
 export { filterEntries, type EntryFilter } from './filter.js';
+
+export { compareEntries, resolveEntries, type CompareResult, type CompareRow } from './compare.js';

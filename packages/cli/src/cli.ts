@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import {
   coreVersion, defaultLedgerPath, appendEntry, readLedger, filterEntries,
-  type NewLedgerEntry, type LedgerEntry, type Outcome
+  type NewLedgerEntry, type LedgerEntry, type Outcome, compareEntries, resolveEntries
 } from '@agentledger/core';
 
 const args = process.argv.slice(2);
@@ -232,7 +232,43 @@ if (cmd === 'record') {
     console.error(`show failed: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);
   }
+} else if (cmd === 'compare') {
+  try {
+    const path = argValue('--ledger') ?? defaultLedgerPath();
+    const flagsWithValue = new Set(['--ledger']);
+    const positional: string[] = [];
+    for (let i = 1; i < args.length; i++) {
+      const a = args[i];
+      if (a.startsWith('--')) {
+        if (flagsWithValue.has(a)) i++;
+        continue;
+      }
+      positional.push(a);
+    }
+    if (positional.length < 2) {
+      console.error('compare requires at least 2 entry ids (or unique prefixes)');
+      process.exit(1);
+    }
+    const entries = readLedger(path);
+    const selected = resolveEntries(entries, positional);
+    const result = compareEntries(selected);
+    if (args.includes('--json')) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      const labelWidth = Math.max(...result.rows.map((r) => r.label.length));
+      const colWidths = selected.map((_, i) => Math.max(...result.rows.map((r) => r.values[i].length), 8));
+      const header = ' '.repeat(labelWidth) + '  ' + selected.map((e, i) => e.id.slice(0, 8).padEnd(colWidths[i])).join('  ');
+      console.log(header);
+      console.log('-'.repeat(header.length));
+      for (const row of result.rows) {
+        console.log(row.label.padEnd(labelWidth) + '  ' + row.values.map((v, i) => v.padEnd(colWidths[i])).join('  '));
+      }
+    }
+  } catch (err) {
+    console.error(`compare failed: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
 } else {
-  console.log('agentledger', coreVersion(), '- commands: record, list, show, verify');
+  console.log('agentledger', coreVersion(), '- commands: record, list, show, compare, verify');
   process.exit(cmd ? 1 : 0);
 }
