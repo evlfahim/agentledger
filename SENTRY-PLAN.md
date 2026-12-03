@@ -38,4 +38,4 @@ Core logic lives in a framework-free `@agentledger/core` package (record/list/co
 - [x] 9. Build static web dashboard: run list, timeline, cost chart, outcome filter, served by a tiny local server
 - [x] 10. Add CSV/JSON export command and a sample dataset of 20+ runs for demos
 - [x] 11. Write README: install, quickstart, CLI usage, web dashboard, how to wrap as a VS Code plugin
-- [ ] 12. Add VS Code extension skeleton (package.json, sidebar view, compare command) importing @agentledger/core
+- [x] 12. Add VS Code extension skeleton (package.json, sidebar view, compare command) importing @agentledger/core
