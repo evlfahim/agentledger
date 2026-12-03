@@ -28,3 +28,5 @@ export {
 export function coreVersion(): string {
   return CORE_VERSION;
 }
+
+export { filterEntries, type EntryFilter } from './filter.js';
