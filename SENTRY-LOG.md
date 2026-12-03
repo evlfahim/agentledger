@@ -1,0 +1,1 @@
+- 2026-12-03 08:18 Step 1 done: Scaffolded npm workspace with packages/core (@agentledger/core: LedgerEntry schema + version), packages/cli (@agentledger/cli: bin stub printing version), packages/web (@agentledger/web stub), root vitest config and scaffold test. Build and tests pass; CLI runs. Committed.
