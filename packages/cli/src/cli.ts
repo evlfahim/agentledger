@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import {
-  coreVersion, defaultLedgerPath, appendEntry, readLedger, filterEntries,
+  coreVersion, defaultLedgerPath, appendEntry, readLedger, filterEntries, runTests, detectTestCommand,
   type NewLedgerEntry, type LedgerEntry, type Outcome, compareEntries, resolveEntries
 } from '@agentledger/core';
 
@@ -125,6 +125,19 @@ if (cmd === 'record') {
     const testsPassed = argNumber('--tests-passed');
     const testsFailed = argNumber('--tests-failed');
     const testsDuration = argNumber('--tests-duration-ms');
+    if (args.includes('--run-tests')) {
+      const testCmd = argValue('--test-command') ?? detectTestCommand();
+      if (!testCmd) {
+        console.error('record failed: no test command found (package.json scripts.test missing); use --test-command');
+        process.exit(1);
+      }
+      console.error(`running tests: ${testCmd}`);
+      const r = await runTests(process.cwd(), testCmd);
+      const testsObj = { passed: r.passed, failed: r.failed, duration_ms: r.duration_ms };
+      input.tests = testsObj;
+      if (input.outcome === undefined) input.outcome = r.exitCode === 0 ? 'success' : 'failure';
+      console.error(`tests: ${r.passed} passed, ${r.failed} failed, ${r.duration_ms}ms (exit ${r.exitCode})`);
+    }
 
     if (prompt !== undefined) input.prompt = prompt;
     if (agent !== undefined) input.agent = agent;
