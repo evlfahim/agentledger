@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { startDashboard } from '@agentledger/web';
 import {
   coreVersion, defaultLedgerPath, appendEntry, readLedger, filterEntries, runTests, detectTestCommand,
-  type NewLedgerEntry, type LedgerEntry, type Outcome, compareEntries, resolveEntries, mapHookPayload
+  type NewLedgerEntry, type LedgerEntry, type Outcome, compareEntries, resolveEntries, mapHookPayload, exportEntries
 } from '@agentledger/core';
 
 const args = process.argv.slice(2);
@@ -310,7 +310,34 @@ if (cmd === 'record') {
     console.error(`compare failed: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);
   }
+} else if (cmd === 'export') {
+  try {
+    const path = argValue('--ledger') ?? defaultLedgerPath();
+    const format = (argValue('--format') ?? 'csv').toLowerCase();
+    if (format !== 'csv' && format !== 'json') {
+      console.error(`export failed: unknown format '${format}' (use csv or json)`);
+      process.exit(1);
+    }
+    const agent = argValue('--agent');
+    const outcome = argValue('--outcome') as Outcome | undefined;
+    const since = argValue('--since');
+    const until = argValue('--until');
+    let entries = readLedger(path);
+    entries = filterEntries(entries, { agent, outcome, since, until });
+    const out = argValue('--out');
+    const text = exportEntries(entries, format as 'csv' | 'json');
+    if (out) {
+      const { writeFileSync } = await import('node:fs');
+      writeFileSync(out, text);
+      console.error(`exported ${entries.length} run(s) to ${out}`);
+    } else {
+      process.stdout.write(text);
+    }
+  } catch (err) {
+    console.error(`export failed: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
 } else {
-  console.log('agentledger', coreVersion(), '- commands: record, list, show, compare, verify, hook, serve');
+  console.log('agentledger', coreVersion(), '- commands: record, list, show, compare, verify, hook, serve, export');
   process.exit(cmd ? 1 : 0);
 }

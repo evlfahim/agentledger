@@ -36,3 +36,5 @@ export { compareEntries, resolveEntries, type CompareResult, type CompareRow } f
 export { detectTestCommand, runTests, type TestRunResult } from './testRunner.js';
 
 export { mapHookPayload } from './hook.js';
+
+export { EXPORT_COLUMNS, entryToRow, toCSV, toJSON, exportEntries } from './export.js';
