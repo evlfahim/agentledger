@@ -28,7 +28,7 @@ Core logic lives in a framework-free `@agentledger/core` package (record/list/co
 
 ## Steps
 - [x] 1. Scaffold npm workspace: packages/core (ledger logic), packages/cli, packages/web, tests with vitest
-- [ ] 2. Define the run schema (id, timestamp, prompt, agent, model, tools[], files[], tests{passed,failed,duration}, tokens, cost_usd, outcome, git_ref) and validate it
+- [x] 2. Define the run schema (id, timestamp, prompt, agent, model, tools[], files[], tests{passed,failed,duration}, tokens, cost_usd, outcome, git_ref) and validate it
 - [ ] 3. Implement append-only JSONL store with hash chain (each entry hashes previous entry) and `verify` command
 - [ ] 4. Implement `record` CLI command: append a run from flags or stdin JSON, print entry id
 - [ ] 5. Implement `list` and `show` commands with filters (agent, outcome, date range) and pretty output
