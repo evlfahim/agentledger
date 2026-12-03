@@ -12,7 +12,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@agentledger/core": "*"
+    "@agentledger/core": "*",
+    "@agentledger/web": "*"
   },
   "devDependencies": {
     "typescript": "^5.6.0"

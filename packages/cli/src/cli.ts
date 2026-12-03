@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
+import { startDashboard } from '@agentledger/web';
 import {
   coreVersion, defaultLedgerPath, appendEntry, readLedger, filterEntries, runTests, detectTestCommand,
   type NewLedgerEntry, type LedgerEntry, type Outcome, compareEntries, resolveEntries, mapHookPayload
@@ -189,6 +190,19 @@ if (cmd === 'record') {
     console.error(`hook failed: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);
   }
+} else if (cmd === 'serve') {
+  try {
+    const path = argValue('--ledger') ?? defaultLedgerPath();
+    const port = argValue('--port') ? Number(argValue('--port')) : 0;
+    const host = argValue('--host') ?? '127.0.0.1';
+    const { port: actualPort } = await startDashboard({ ledgerPath: path, port, host });
+    console.log(`AgentLedger dashboard: http://${host}:${actualPort}/`);
+    console.log('Press Ctrl+C to stop');
+    await new Promise(() => {});
+  } catch (err) {
+    console.error(`serve failed: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
 } else if (cmd === 'verify') {
   const { verifyLedger } = await import('@agentledger/core');
   const path = argValue('--ledger') ?? defaultLedgerPath();
@@ -297,6 +311,6 @@ if (cmd === 'record') {
     process.exit(1);
   }
 } else {
-  console.log('agentledger', coreVersion(), '- commands: record, list, show, compare, verify, hook');
+  console.log('agentledger', coreVersion(), '- commands: record, list, show, compare, verify, hook, serve');
   process.exit(cmd ? 1 : 0);
 }
