@@ -34,3 +34,5 @@ export { filterEntries, type EntryFilter } from './filter.js';
 export { compareEntries, resolveEntries, type CompareResult, type CompareRow } from './compare.js';
 
 export { detectTestCommand, runTests, type TestRunResult } from './testRunner.js';
+
+export { mapHookPayload } from './hook.js';

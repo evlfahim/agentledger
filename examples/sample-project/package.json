@@ -1,0 +1,8 @@
+{
+  "name": "sample-project",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "test": "node -e \"console.log('1 passed')\""
+  }
+}

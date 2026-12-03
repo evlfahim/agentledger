@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import {
   coreVersion, defaultLedgerPath, appendEntry, readLedger, filterEntries, runTests, detectTestCommand,
-  type NewLedgerEntry, type LedgerEntry, type Outcome, compareEntries, resolveEntries
+  type NewLedgerEntry, type LedgerEntry, type Outcome, compareEntries, resolveEntries, mapHookPayload
 } from '@agentledger/core';
 
 const args = process.argv.slice(2);
@@ -174,6 +174,21 @@ if (cmd === 'record') {
     console.error(`record failed: ${err instanceof Error ? err.message : String(err)}`);
     process.exit(1);
   }
+} else if (cmd === 'hook') {
+  try {
+    const ledgerPath = argValue('--ledger') ?? defaultLedgerPath();
+    const stdinData = readStdin().trim();
+    if (!stdinData) {
+      console.error('hook failed: expected a JSON hook payload on stdin');
+      process.exit(1);
+    }
+    const payload = JSON.parse(stdinData);
+    const entry = appendEntry(ledgerPath, mapHookPayload(payload));
+    console.log(entry.id);
+  } catch (err) {
+    console.error(`hook failed: ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(1);
+  }
 } else if (cmd === 'verify') {
   const { verifyLedger } = await import('@agentledger/core');
   const path = argValue('--ledger') ?? defaultLedgerPath();
@@ -282,6 +297,6 @@ if (cmd === 'record') {
     process.exit(1);
   }
 } else {
-  console.log('agentledger', coreVersion(), '- commands: record, list, show, compare, verify');
+  console.log('agentledger', coreVersion(), '- commands: record, list, show, compare, verify, hook');
   process.exit(cmd ? 1 : 0);
 }
