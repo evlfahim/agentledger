@@ -27,7 +27,7 @@ TypeScript/Node (CLI + local web dashboard), SQLite or plain JSONL for storage, 
 Core logic lives in a framework-free `@agentledger/core` package (record/list/compare/verify over JSONL); the CLI and web dashboard are thin wrappers, so a VS Code extension can import the same core and render a sidebar + commands without duplicating logic
 
 ## Steps
-- [ ] 1. Scaffold npm workspace: packages/core (ledger logic), packages/cli, packages/web, tests with vitest
+- [x] 1. Scaffold npm workspace: packages/core (ledger logic), packages/cli, packages/web, tests with vitest
 - [ ] 2. Define the run schema (id, timestamp, prompt, agent, model, tools[], files[], tests{passed,failed,duration}, tokens, cost_usd, outcome, git_ref) and validate it
 - [ ] 3. Implement append-only JSONL store with hash chain (each entry hashes previous entry) and `verify` command
 - [ ] 4. Implement `record` CLI command: append a run from flags or stdin JSON, print entry id
